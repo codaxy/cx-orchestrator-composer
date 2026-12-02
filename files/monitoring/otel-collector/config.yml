@@ -93,6 +93,19 @@ processors:
         value: ${env:CXO_ENVIRONMENT}
         action: upsert
 
+  # OpenTelemetry.Instrumentation.Process 1.20 (CxO.Observability 0.8.1+) renamed the
+  # CPU-time label process_cpu_state to cpu_mode. Dashboards and external consumers
+  # filter on process_cpu_state, so copy it back. cpu_mode stays.
+  # The receiver may drop the counter's _total suffix, so match both names.
+  transform/process_cpu_state:
+    error_mode: ignore
+    metric_statements:
+      - context: datapoint
+        conditions:
+          - IsMatch(metric.name, "^process_cpu_time_seconds(_total)?$")
+        statements:
+          - set(attributes["process_cpu_state"], attributes["cpu_mode"]) where attributes["cpu_mode"] != nil and attributes["process_cpu_state"] == nil
+
   filter/cxo_metrics:
     metrics:
       include:
@@ -175,7 +188,7 @@ service:
       exporters: [otlp_grpc/tempo]
     metrics:
       receivers: [prometheus]
-      processors: [resource, batch]
+      processors: [resource, transform/process_cpu_state, batch]
       exporters: [prometheusremotewrite/local]
       # To also forward externally (e.g. central Mimir), append a second
       # exporter and define it above:
