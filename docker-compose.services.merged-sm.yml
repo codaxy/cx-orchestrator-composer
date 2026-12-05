@@ -1,8 +1,8 @@
-# Opt-in override: run the merged Service Management image in place of SCM, SIM, SOM, SOE and SAM.
+# Opt-in override: run Service Management as one container in place of SCM, SIM, SOM, SOE and SAM.
 #
 # No consumer reconfiguration. Every consumer addresses those five by Docker DNS name, and the
-# merged image serves exactly the same paths on the same ports, so one container claims all
-# five names as network aliases and the five individual services are parked behind a profile.
+# one container serves exactly the same paths on the same ports, so it claims all five names as
+# network aliases and the five services are parked behind a profile.
 #
 #   docker compose -f docker-compose.yml ... -f docker-compose.services.merged-sm.yml up -d
 #
@@ -10,9 +10,13 @@
 # docker-compose.monitoring.yml (./startup.sh --with-merged[=sm] sets it), so the collector
 # scrapes this container (files/monitoring/otel-collector/targets/sm.merged.yml).
 #
-# Service Management is not a unit yet: cxo-service-management is the merged image of the five
-# modules, and each module keeps its own database. Four of the 58 SM tables share a name across
-# modules (related_party, note), so a single database fails to migrate.
+# Since the Service Management cutover, cxo-service-management is the Service
+# Management unit serving every role, and the five services' images are the same unit with one
+# role each. Both shapes keep their data in one database, service_management, which the unit
+# creates on the legacy server and fills once from the five modules' databases (named under
+# Modules:<Module>:ConnectionStrings:Database in the settings below), so switching between them
+# moves no data. Before the cutover, this file ran the merged image of the five modules, each on
+# its own database.
 
 services:
   # A service carrying a profile does not start unless that profile is requested, and nothing

@@ -60,9 +60,11 @@ later run switches it back to the individual services. With monitoring, the coll
 one container in place of the individual ones; a hand-run `docker compose` with a merged override
 must set `CXO_RM_IMAGES=merged` (and the like) itself, which `startup.sh` does.
 
-- **Service Management** runs the merged image of its modules, `cxo-service-management`, each
-  module on its own database. Settings: `settings/local/appsettings.ServiceManagement.json`,
-  shared values at the root and per-module values under `Modules:<name>`.
+- **Service Management** is a unit: `cxo-service-management` serves every role, and the five
+  individual images (catalog, inventory, order management, ordering engine, activation) are that
+  unit with one role each. Both shapes use one database, `service_management`, which the unit
+  creates and fills from the old databases on its first start, so switching moves no data.
+  Settings: `settings/local/appsettings.ServiceManagement.json`.
 - **Resource Management** is a unit: `cxo-resource-management` serves every role, and the five
   individual images are that unit with one role each, on their own settings. Both shapes use one
   database, `resource_management`, which the unit creates and fills from the old databases on its

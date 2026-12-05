@@ -796,7 +796,7 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 24,
+        "w": 12,
         "x": 0,
         "y": 18
       },
@@ -829,6 +829,104 @@
       "title": "Held Resource Orders",
       "type": "timeseries",
       "description": "Resource orders held: a stage failed and the order waits for an operator to retry or cancel it (Resource Management unit). A held order is not failed, so it is not in Failure Rate or the OrderFailureRate alert. max, not sum: every Resource Order Management container samples the same database. Alert: HeldResourceOrders."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0,
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 18
+      },
+      "id": 18,
+      "options": {
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "max by (cxo_instance) (cxo_orders_in_progress{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", domain=\"service-order\", state=\"Held\"})",
+          "legendFormat": "{{ cxo_instance }}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Held Service Orders",
+      "type": "timeseries",
+      "description": "Service orders held: a stage failed on an item whose service specification turns HELD on (useHeldAsDefaultFailedOrderStatus, off by default) and the order waits for an operator to retry or cancel it (Service Management unit). A held order is not failed, so it is not in Failure Rate or the OrderFailureRate alert. max, not sum: every Service Order Management container samples the same database. Alert: HeldServiceOrders."
     },
     {
       "collapsed": false,

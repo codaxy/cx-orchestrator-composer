@@ -462,3 +462,44 @@ groups:
         labels:
           severity: warning
           category: orders
+
+      # A held service order waits for an operator (Retry or Cancel in the portals) and is not
+      # failed, so OrderFailureRate does not see it. max, not sum:
+      # every Service Order Management container samples the same database.
+      - uid: cxo-held-service-orders
+        title: HeldServiceOrders
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              expr: >-
+                max(cxo_orders_in_progress{domain="service-order", state="Held"})
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+              refId: C
+        for: 15m
+        noDataState: OK
+        execErrState: Alerting
+        annotations:
+          summary: "{{ $value }} service order(s) held for 15 minutes, waiting for an operator to retry or cancel them"
+        labels:
+          severity: warning
+          category: orders
