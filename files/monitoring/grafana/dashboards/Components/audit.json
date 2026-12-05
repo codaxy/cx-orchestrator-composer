@@ -126,7 +126,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "up{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", service=~\"cxo-audit|cxo-common-data-management\"}",
+          "expr": "up{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", service=~\"cxo-audit|cxo-common-data\"}",
           "refId": "A",
           "instant": true
         }
@@ -1037,7 +1037,7 @@
             "uid": "loki"
           },
           "editorMode": "code",
-          "expr": "{service_name=~\"cxo-audit|cxo-common-data-management\"} | environment=~\"$environment\" | cxo_instance=~\"$cxo_instance\" | detected_level=~\"warn|error|fatal\"",
+          "expr": "{service_name=~\"cxo-audit|cxo-common-data\"} | environment=~\"$environment\" | cxo_instance=~\"$cxo_instance\" | detected_level=~\"warn|error|fatal\"",
           "queryType": "range",
           "refId": "A"
         }

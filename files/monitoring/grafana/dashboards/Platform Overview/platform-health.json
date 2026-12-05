@@ -126,7 +126,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "max(up{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", service=~\"cxo-party-management|cxo-common-data-management\"})",
+          "expr": "max(up{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", service=~\"cxo-party-management|cxo-common-data\"})",
           "instant": true,
           "legendFormat": "__auto",
           "range": false,
@@ -215,7 +215,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "max(up{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", service=~\"cxo-customer-management|cxo-common-data-management\"})",
+          "expr": "max(up{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", service=~\"cxo-customer-management|cxo-common-data\"})",
           "instant": true,
           "legendFormat": "__auto",
           "range": false,
@@ -304,7 +304,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "max(up{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", service=~\"cxo-digital-identity|cxo-common-data-management\"})",
+          "expr": "max(up{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", service=~\"cxo-digital-identity|cxo-common-data\"})",
           "instant": true,
           "legendFormat": "__auto",
           "range": false,
@@ -393,7 +393,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "max(up{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", service=~\"cxo-party-role-management|cxo-common-data-management\"})",
+          "expr": "max(up{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", service=~\"cxo-party-role-management|cxo-common-data\"})",
           "instant": true,
           "legendFormat": "__auto",
           "range": false,
@@ -482,7 +482,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "max(up{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", service=~\"cxo-user-roles-and-permissions|cxo-common-data-management\"})",
+          "expr": "max(up{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", service=~\"cxo-user-roles-and-permissions|cxo-common-data\"})",
           "instant": true,
           "legendFormat": "__auto",
           "range": false,
@@ -1194,7 +1194,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "max(up{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", service=~\"cxo-geographic-address-management|cxo-common-data-management\"})",
+          "expr": "max(up{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", service=~\"cxo-geographic-address-management|cxo-common-data\"})",
           "instant": true,
           "legendFormat": "__auto",
           "range": false,
@@ -1283,7 +1283,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "max(up{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", service=~\"cxo-geographic-location-management|cxo-common-data-management\"})",
+          "expr": "max(up{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", service=~\"cxo-geographic-location-management|cxo-common-data\"})",
           "instant": true,
           "legendFormat": "__auto",
           "range": false,
@@ -1372,7 +1372,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "max(up{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", service=~\"cxo-geographic-site-management|cxo-common-data-management\"})",
+          "expr": "max(up{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", service=~\"cxo-geographic-site-management|cxo-common-data\"})",
           "instant": true,
           "legendFormat": "__auto",
           "range": false,
@@ -1461,7 +1461,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "max(up{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", service=~\"cxo-event-management|cxo-common-data-management\"})",
+          "expr": "max(up{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", service=~\"cxo-event-management|cxo-common-data\"})",
           "instant": true,
           "legendFormat": "__auto",
           "range": false,
@@ -1817,7 +1817,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "max(up{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", service=~\"cxo-locking-management|cxo-common-data-management\"})",
+          "expr": "max(up{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", service=~\"cxo-locking-management|cxo-common-data\"})",
           "instant": true,
           "legendFormat": "__auto",
           "range": false,
@@ -1906,7 +1906,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "max(up{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", service=~\"cxo-settings|cxo-common-data-management\"})",
+          "expr": "max(up{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", service=~\"cxo-settings|cxo-common-data\"})",
           "instant": true,
           "legendFormat": "__auto",
           "range": false,

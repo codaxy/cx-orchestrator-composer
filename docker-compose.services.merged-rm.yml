@@ -1,19 +1,32 @@
-# Opt-in override: run the merged Resource Management image in place of SCM, SIM, SOM and SOE.
+# Opt-in override: run Resource Management as one container in place of RCM, RIM, ROM, ROE and RPM.
 #
-# No consumer reconfiguration. Every consumer addresses those four by Docker DNS name, and the
-# merged image serves exactly the same paths on the same ports, so one container claims all
-# four names as network aliases and the four individual services are parked behind a profile.
-# That is outcome 10: switching means pointing the names at the one image, nothing else.
+# No consumer reconfiguration. Every consumer addresses those five by Docker DNS name, and the
+# one container serves exactly the same paths on the same ports, so it claims all five names as
+# network aliases and the five services are parked behind a profile.
 #
 #   docker compose -f docker-compose.yml ... -f docker-compose.services.merged-rm.yml up -d
 #
-# Each module keeps its own database. Four of the 58 SM tables share a name across modules
-# (related_party, note), so a single database fails to migrate — see
-# docs/unification/PLAN.md.
+# Monitoring: the collector scrapes this container (cxo-resource-management:8080, service
+# cxo-resource-management) only when CXO_RM_IMAGES=merged, which picks
+# files/monitoring/otel-collector/targets/rm.merged.yml in docker-compose.monitoring.yml.
+# ./startup.sh --with-merged[=rm] sets it; a hand-run compose with this file must set it too, or
+# the collector scrapes the five parked services (up == 0) and nothing of this container:
+#
+#   CXO_RM_IMAGES=merged docker compose -f docker-compose.yml ... -f docker-compose.monitoring.yml \
+#     -f docker-compose.services.merged-rm.yml up -d
+#
+# Since the Resource Management cutover cxo-resource-management is the Resource
+# Management unit serving every role, and the five services' images are the same unit with one
+# role each. Both shapes keep their data in one database, resource_management, which the unit
+# creates on the legacy server and fills once from the five modules' databases (named under
+# Modules:<Module>:ConnectionStrings:Database in the settings below), so switching between them
+# moves no data. Before the cutover, this file ran the merged image of the five modules, each on
+# its own database.
 
 services:
   # A service carrying a profile does not start unless that profile is requested, and nothing
-  # in the stack depends_on these four, so nothing waits on them.
+  # in the stack but the resource manager (repointed below) depends_on these five, so nothing
+  # waits on them.
   resourcecatalogmanagement:
     profiles: ["replaced-by-merged-rm"]
   resourceinventorymanagement:
@@ -40,7 +53,7 @@ services:
       kafka:
         condition: service_healthy
     ports:
-      # The published ports the four services used, all onto the one container. 8090 is h2c
+      # The published ports the five services used, all onto the one container. 8090 is h2c
       # for the ServiceWorkflows gRPC contract the admin portal speaks.
       - "40634:8080" # was resource catalog management
       - "40639:8080" # was resource inventory management
@@ -64,13 +77,13 @@ services:
           - cxo-resource-ordering-engine
           - cxo-resource-pool-management
 
-  # The resource manager portal depends_on resourceinventorymanagement, which this override
-  # parks. A profiled service cannot be depended on by a non-profiled one, so the dependency
-  # is repointed at the merged image. Service Management needed no equivalent — nothing in the
-  # stack depends_on those four.
+  # The resource manager portal depends_on resourcepoolmanagement and resourceinventorymanagement,
+  # which this override parks. A profiled service cannot be depended on by a non-profiled one, so
+  # the dependency is repointed at the one container. Service Management and Common Data need no
+  # equivalent — nothing in the stack depends_on theirs.
   resourcemanager:
     # !override, not a plain map: Compose MERGES depends_on by key, so without it the parked
-    # resourceinventorymanagement entry survives and the project fails to resolve.
+    # entries survive and the project fails to resolve.
     depends_on: !override
       resourcemanagement:
         condition: service_healthy

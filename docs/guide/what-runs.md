@@ -29,7 +29,7 @@ Anything after the options goes to `docker compose up`, for example
 |---|---|
 | `--without-monitoring` | Leaves the monitoring stack out. `all`, `services`, `services.tmf` and `infrastructure` include it by default. |
 | `--with-maestro` | Runs CxMaestro instead of Netflix Conductor. Same as `CXO_ORCHESTRATOR=maestro`. |
-| `--with-merged[=sm,rm,cdm]` | Runs the merged Service Management, Resource Management and Common Data Management images in place of their individual services. `all` and `services` only. |
+| `--with-merged[=sm,rm,cdm]` | Runs Service Management, Resource Management and Common Data each as one container in place of their individual services. `all` and `services` only. |
 | `--with-pgbouncer` | Puts PgBouncer in front of PostgreSQL. |
 
 ### Orchestration engine
@@ -55,11 +55,24 @@ without waiting for the engine, with no warning. Use `startup.sh`, or pass the s
 ### Merged images
 
 With `--with-merged`, each group runs as one container that takes over its services' network
-names and host ports, so nothing that calls them needs reconfiguring, and every module keeps its
-own database. Leaving a group out on a later run switches it back to the individual services.
+names and host ports, so nothing that calls them needs reconfiguring. Leaving a group out on a
+later run switches it back to the individual services. With monitoring, the collector scrapes the
+one container in place of the individual ones; a hand-run `docker compose` with a merged override
+must set `CXO_RM_IMAGES=merged` (and the like) itself, which `startup.sh` does.
 
-Settings for the merged images are in
-`settings/local/appsettings.{ServiceManagement,ResourceManagement,CommonDataManagement}.json`.
+- **Service Management** runs the merged image of its modules, `cxo-service-management`, each
+  module on its own database. Settings: `settings/local/appsettings.ServiceManagement.json`,
+  shared values at the root and per-module values under `Modules:<name>`.
+- **Resource Management** is a unit: `cxo-resource-management` serves every role, and the five
+  individual images are that unit with one role each, on their own settings. Both shapes use one
+  database, `resource_management`, which the unit creates and fills from the old databases on its
+  first start, so switching moves no data. Settings: `settings/local/appsettings.ResourceManagement.json`.
+- **Common Data** is a unit: `cxo-common-data` (tag `CXO_COMMON_DATA_TAG`, falling back to
+  `CXO_TAG`) serves all twelve APIs, and the twelve individual images are that unit with one role
+  each. Both shapes use one database, `common_data`. The one-shot `commondatamigrate` creates and
+  migrates it before the `cdm` container starts; the old databases are copied in only when the
+  individual services start once. Settings: `settings/local/appsettings.CommonData.json`. Its
+  healthcheck is `/ready`, which also waits for the lock workflow to be registered.
 
 ### PgBouncer
 

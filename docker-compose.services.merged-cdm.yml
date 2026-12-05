@@ -1,13 +1,36 @@
-# Opt-in override: run the merged Common Data Management image in place of the nine
-# uncategorised TMF services, settings, locking and audit.
+# Opt-in override: run Common Data as one container in place of the twelve Common Data services
+# (party, party role, customer, digital identity, user roles and permissions, geographic address,
+# location and site, event management, settings, audit and locking).
 #
 # No consumer reconfiguration. Every consumer addresses those twelve by Docker DNS name, and the
-# merged image serves the same paths on the same port, so one container claims all twelve names
-# as network aliases and the individual services are parked behind a profile.
+# one container serves exactly the same paths on the same ports (locking's gRPC, h2c, on 8081 as
+# cxo-locking-management has it), so it claims all twelve names as network aliases and the twelve
+# services are parked behind a profile.
 #
-# Switching over requires removing the old containers first: they hold the published ports.
+#   docker compose -f docker-compose.yml ... -f docker-compose.services.merged-cdm.yml up -d
+#
+# Monitoring: the collector scrapes this container (cxo-common-data:8080, service cxo-common-data)
+# only when CXO_CDM_IMAGES=merged, which picks files/monitoring/otel-collector/targets/cdm.merged.yml
+# in docker-compose.monitoring.yml. ./startup.sh --with-merged[=cdm] sets it; a hand-run compose
+# with this file must set it too, or the collector scrapes the twelve parked services (up == 0)
+# and nothing of this container:
+#
+#   CXO_CDM_IMAGES=merged docker compose -f docker-compose.yml ... -f docker-compose.monitoring.yml \
+#     -f docker-compose.services.merged-cdm.yml up -d
+#
+# Since the Common Data cutover the image is cxo-common-data, the Common Data unit,
+# here serving every role; the twelve services' images are the same unit with one role each. Both
+# shapes keep their data in one database, common_data, so switching between them moves no data.
+# The difference: a one-role container on its old settings migrates common_data and copies its old
+# database in by itself on its first start, while this container never changes its database.
+# commondatamigrate runs the unit's `migrate` once before it starts, and copying the twelve old
+# databases in is left to the individual services (start them once) or the unit's `import` verbs.
+# Before the cutover, this file ran the merged cxo-common-data-management image, which is no
+# longer published, with each module on its own database.
 
 services:
+  # A service carrying a profile does not start unless that profile is requested, and nothing
+  # in the stack depends_on these twelve, so nothing waits on them.
   customermanagement:
     profiles: ["replaced-by-merged-cdm"]
   digitalidentity:
@@ -33,22 +56,40 @@ services:
   audit:
     profiles: ["replaced-by-merged-cdm"]
 
-  commondatamanagement:
-    container_name: ${CONTAINER_PREFIX:-}cxo-common-data-management
-    image: ${CXO_IMG_BASE_URL:-ghcr.io/codaxy}/cxo-common-data-management:${CXO_COMMON_DATA_MANAGEMENT_TAG:-${CXO_TAG:-latest}}
-    environment:
-      - ASPNETCORE_ENVIRONMENT=Production
-      - ASPNETCORE_HTTP_PORTS=8080
-    restart: unless-stopped
+  # One-shot: creates common_data when it is missing and applies the unit's schema, then exits.
+  # Re-running it changes nothing; it works through PgBouncer as well as straight to Postgres.
+  commondatamigrate:
+    container_name: ${CONTAINER_PREFIX:-}cxo-common-data-migrate
+    image: ${CXO_IMG_BASE_URL:-ghcr.io/codaxy}/cxo-common-data:${CXO_COMMON_DATA_TAG:-${CXO_TAG:-latest}}
+    command: ["migrate"]
+    restart: "no"
     secrets:
-      - source: common-data-management-appsettings
+      - source: common-data-appsettings
         target: /app/appsettings-mounted/0/appsettings.json
     depends_on:
       db:
         condition: service_healthy
+    networks:
+      - cxo_network
+
+  commondata:
+    container_name: ${CONTAINER_PREFIX:-}cxo-common-data
+    image: ${CXO_IMG_BASE_URL:-ghcr.io/codaxy}/cxo-common-data:${CXO_COMMON_DATA_TAG:-${CXO_TAG:-latest}}
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+    restart: unless-stopped
+    # Every role: CommonData:Roles is left at the image's default, all. Kestrel:Endpoints (HTTP on
+    # 8080, h2c gRPC on 8081) and the rest are in appsettings.CommonData.json.
+    secrets:
+      - source: common-data-appsettings
+        target: /app/appsettings-mounted/0/appsettings.json
+    depends_on:
+      commondatamigrate:
+        condition: service_completed_successfully
       kafka:
         condition: service_healthy
     ports:
+      # The published ports the twelve services used, all onto the one container.
       - "40629:8080" # was cxo-customer-management
       - "40720:8080" # was cxo-digital-identity
       - "40688:8080" # was cxo-event-management
@@ -60,10 +101,12 @@ services:
       - "40672:8080" # was cxo-user-roles-and-permissions
       - "40210:8080" # was cxo-settings
       - "40222:8080" # was cxo-locking-management
-      - "50222:8090" # was cxo-locking-management, h2c gRPC
+      - "50222:8081" # was cxo-locking-management, h2c gRPC
       - "40230:8080" # was cxo-audit
+    # /ready: the database is migrated, Kafka answers and the lock workflow is registered with
+    # Conductor. /health answers as soon as the process runs.
     healthcheck:
-      test: ["CMD", "curl", "-sS", "--fail", "http://localhost:8080/health"]
+      test: ["CMD", "curl", "-sS", "--fail", "http://localhost:8080/ready"]
       interval: 10s
       timeout: 5s
       retries: 3
@@ -71,7 +114,7 @@ services:
     networks:
       cxo_network:
         aliases:
-          - cxo-common-data-management
+          - cxo-common-data
           - cxo-customer-management
           - cxo-digital-identity
           - cxo-event-management
@@ -84,7 +127,16 @@ services:
           - cxo-settings
           - cxo-locking-management
           - cxo-audit
+      # Locking holds one LISTEN connection straight to Postgres (ConnectionStrings:CommonDataDirect),
+      # which behind --with-pgbouncer is cxo-db-postgres, reachable only on this network.
+      cxo_internal_db_network: {}
 
 secrets:
-  common-data-management-appsettings:
-    file: settings/local/appsettings.CommonDataManagement.json
+  common-data-appsettings:
+    file: settings/local/appsettings.CommonData.json
+
+# Behind PgBouncer, docker-compose.db.pg-with-bouncer.yml declares this network with its name and
+# fixed subnet and the two merge; without PgBouncer it holds only this container and takes any
+# free subnet.
+networks:
+  cxo_internal_db_network:

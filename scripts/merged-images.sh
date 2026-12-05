@@ -1,7 +1,7 @@
 # Merged-image selection for startup.sh. Sourced, not run.
 #
-# Service Management, Resource Management and Common Data Management can each run as one
-# merged image in place of their individual services, through
+# Service Management, Resource Management and Common Data can each run as one container in
+# place of their individual services, through
 # docker-compose.services.merged-{sm,rm,cdm}.yml. Nothing changes unless asked for:
 #
 #   --with-merged              all three groups
@@ -14,12 +14,20 @@
 
 MERGED_GROUPS_ALL="sm rm cdm"
 
-# The service each merged override adds, per group.
+# The services each merged override adds, per group (cdm: the container and its one-shot migrate).
 merged_service() {
     case "$1" in
         sm) echo servicemanagement ;;
         rm) echo resourcemanagement ;;
-        cdm) echo commondatamanagement ;;
+        cdm) echo commondata commondatamigrate ;;
+    esac
+}
+
+# Services an override used to add under another name. A container left from an older run holds
+# the group's published ports either way, so it is removed whichever way the group switches.
+merged_retired_services() {
+    case "$1" in
+        cdm) echo commondatamanagement ;; # the merged cxo-common-data-management image, before the Common Data cutover
     esac
 }
 
@@ -99,8 +107,8 @@ switch_merged_images() {
     local group removed
     for group in $MERGED_GROUPS_ALL; do
         case " $MERGED_GROUPS " in
-            *" $group "*) removed=$(remove_service_containers $(merged_replaced_services "$group")) ;;
-            *) removed=$(remove_service_containers "$(merged_service "$group")") ;;
+            *" $group "*) removed=$(remove_service_containers $(merged_replaced_services "$group") $(merged_retired_services "$group")) ;;
+            *) removed=$(remove_service_containers $(merged_service "$group") $(merged_retired_services "$group")) ;;
         esac
         if [ -n "$removed" ]; then
             echo "Merged images ($group): removed $removed"
