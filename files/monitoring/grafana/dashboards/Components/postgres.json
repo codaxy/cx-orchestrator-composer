@@ -397,7 +397,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (datname) (rate(pg_stat_database_xact_commit{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", db_role=~\"$db_role\", datname!~\"template.*|\"}[$__rate_interval]))",
+          "expr": "sum by (datname) (rate(pg_stat_database_xact_commit_total{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", db_role=~\"$db_role\", datname!~\"template.*|\"}[$__rate_interval]))",
           "legendFormat": "{{ datname }} / commit",
           "refId": "A"
         },
@@ -406,7 +406,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (datname) (rate(pg_stat_database_xact_rollback{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", db_role=~\"$db_role\", datname!~\"template.*|\"}[$__rate_interval]))",
+          "expr": "sum by (datname) (rate(pg_stat_database_xact_rollback_total{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", db_role=~\"$db_role\", datname!~\"template.*|\"}[$__rate_interval]))",
           "legendFormat": "{{ datname }} / rollback",
           "refId": "B"
         }
@@ -461,7 +461,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (datname) (rate(pg_stat_database_blks_hit{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", db_role=~\"$db_role\", datname!~\"template.*|\"}[$__rate_interval])) / clamp_min(sum by (datname) (rate(pg_stat_database_blks_hit{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", db_role=~\"$db_role\", datname!~\"template.*|\"}[$__rate_interval]) + rate(pg_stat_database_blks_read{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", db_role=~\"$db_role\", datname!~\"template.*|\"}[$__rate_interval])), 1)",
+          "expr": "sum by (datname) (rate(pg_stat_database_blks_hit_total{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", db_role=~\"$db_role\", datname!~\"template.*|\"}[$__rate_interval])) / clamp_min(sum by (datname) (rate(pg_stat_database_blks_hit_total{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", db_role=~\"$db_role\", datname!~\"template.*|\"}[$__rate_interval]) + rate(pg_stat_database_blks_read_total{environment=~\"$environment\", cxo_instance=~\"$cxo_instance\", db_role=~\"$db_role\", datname!~\"template.*|\"}[$__rate_interval])), 1)",
           "legendFormat": "{{ datname }}",
           "refId": "A"
         }
